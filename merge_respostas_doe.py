@@ -1,10 +1,3 @@
-# -*- coding: utf-8 -*-
-# ============================================================================
-# merge_respostas_doe.py
-# Le as respostas do agente do Copilot Studio (arquivos .txt), que contem
-# um JSON ou "NAO RELEVANTE", junta tudo em um unico .json para o Power BI
-# e move os .txt para a pasta de logs depois do processamento.
-# ============================================================================
 import re
 import sys
 import json
@@ -13,12 +6,10 @@ from datetime import datetime
 
 from config import PASTA_TXTS_RESPOSTA, PASTA_JSON, PASTA_LOGS
 
-# Cercas de bloco de codigo Markdown (```json ... ```) que o agente as vezes devolve
 _RE_CERCA = re.compile(r"^\s*```[a-zA-Z]*\s*|\s*```\s*$")
 
 
 def limpar_resposta(texto):
-    """Remove espacos e as cercas ```json / ``` em volta da resposta do agente."""
     return _RE_CERCA.sub("", texto.strip()).strip()
 
 
@@ -53,9 +44,9 @@ def main():
 
     # 4. Processar cada arquivo .txt
     registros_consolidados = []
-    arquivos_processados = []     # .txt com JSON valido
-    arquivos_nao_relevantes = []  # .txt vazios, "NAO RELEVANTE" ou []
-    arquivos_com_erro = []        # .txt que falharam no parse
+    arquivos_processados = []     
+    arquivos_nao_relevantes = []  
+    arquivos_com_erro = []        
 
     for arquivo in arquivos_txt:
         print(f"Processando: {arquivo.name} ... ", end="")

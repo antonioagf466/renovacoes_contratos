@@ -1,18 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-cortador_de_txt_doe.py
-
-Divide o CSV do Diario Oficial (convertido em .txt pelo Power Automate Desktop)
-em partes de ate TAMANHO_CORTE caracteres, para que cada mensagem enviada ao
-agente do Copilot Studio fique dentro do limite de caracteres.
-
-Formato esperado do arquivo de entrada:
-    1a linha  -> nome do CSV de origem (ex.: doe_2026_08_25.csv)
-    restante  -> conteudo do CSV
-
-Cada parte gerada recebe na 1a linha o nome de origem com sufixo _parteN,
-para manter a rastreabilidade ate o CSV original.
-"""
 import os
 import sys
 
@@ -23,7 +8,6 @@ TAMANHO_CORTE = 1800  # tamanho alvo de cada parte (um pouco abaixo do threshold
 
 
 def limpar_pasta_saida(pasta):
-    """Deleta todos os arquivos da pasta de saida."""
     if not os.path.exists(pasta):
         return
     arquivos = [f for f in os.listdir(pasta) if os.path.isfile(os.path.join(pasta, f))]
@@ -42,8 +26,6 @@ def limpar_pasta_saida(pasta):
 
 
 def encontrar_ponto_de_corte(texto, limite):
-    """Melhor ponto de corte sem quebrar palavras:
-    1) ultima quebra de linha  2) ultimo espaco  3) limite bruto."""
     if len(texto) <= limite:
         return len(texto)
     pos_quebra = texto.rfind("\n", 0, limite)
