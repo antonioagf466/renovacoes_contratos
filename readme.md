@@ -31,7 +31,6 @@
 - [Desafios reais e como foram resolvidos](#-desafios-reais-e-como-foram-resolvidos)
 - [Como executar](#-como-executar)
 - [Estrutura do repositório](#-estrutura-do-repositório)
-- [Melhorias futuras](#-melhorias-futuras)
 - [Aprendizados](#-aprendizados)
 - [Autor](#-autor)
 
@@ -509,16 +508,6 @@ logs/              respostas já processadas
 
 ---
 
-## 🔭 Melhorias futuras
-
-- [ ] Processar **todos os CSVs novos** em vez de só o mais recente, guardando quais já foram lidos
-- [ ] Validar o JSON da IA contra um **schema** (campos obrigatórios e tipos)
-- [ ] Gerar um **log de execução** em CSV com contagem de pedaços, respostas e erros
-- [ ] Converter `valor` e `vigencia` para tipos numéricos e de data no Power Query, mantendo também o texto original
-- [ ] Avisar no Teams quando um contrato monitorado tiver uma renovação publicada, ou quando as duas execuções (unattended e attended) falharem
-
----
-
 ## 🧠 Aprendizados
 
 - **IA dentro de um pipeline precisa de contrato de saída:** quando quem lê a resposta é um programa, o formato importa tanto quanto o conteúdo.
@@ -536,8 +525,8 @@ logs/              respostas já processadas
 **Antonio Augusto Geraldes Filho**
 Estudante de Análise e Desenvolvimento de Sistemas (Senac-RS) · Estagiário de Dados/TI na AGERGS
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/<seu-perfil>)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)](https://github.com/<seu-usuario>)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/antonio-augusto-geraldes-filho-b59bb234b/)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)](https://github.com/antonioagf466)
 
 ---
 
