@@ -1,0 +1,10 @@
+# configuracao local (caminhos da maquina)
+.env
+
+# dados gerados pelo pipeline
+dados/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
