@@ -128,7 +128,7 @@ flowchart LR
 O fluxo `Renovacao_Contrato_DOE` orquestra o pipeline na VM. Os caminhos ficam em variáveis
 no topo, então trocar de máquina significa mudar só essas linhas.
 
-![Fluxo no PAD: variáveis, leitura do CSV e cortador](imagens/pad_fluxo_parte1.png)
+![Fluxo no PAD: variáveis, leitura do CSV e cortador](imagens/imagem_fluxo1.png)
 
 | Etapa | Ações | O que faz |
 |---|---|---|
@@ -138,7 +138,7 @@ no topo, então trocar de máquina significa mudar só essas linhas.
 | **Envio ao agente** | 12 a 20 | Para cada pedaço, envia o texto ao agente e grava a resposta em `resposta_ai_<data_hora>.txt` |
 | **Consolidação** | 21 | Roda o `merge_respostas_doe.py` |
 
-![Fluxo no PAD: loop de envio ao agente e merge](imagens/pad_fluxo_parte2.png)
+![Fluxo no PAD: loop de envio ao agente e merge](imagens/imagem_fluxo2.png)
 
 Os scripts são chamados assim pelo PowerShell:
 
@@ -161,7 +161,7 @@ que retorna a resposta no campo `lastResponse`.
 O agente **processador de renovação de contrato** recebe um pedaço do CSV e decide o que
 é renovação efetiva.
 
-![Agente no Copilot Studio](imagens/agente_copilot_studio.png)
+![Agente no Copilot Studio](imagens/imagem_bot.png)
 
 ### O que o prompt define
 
@@ -343,7 +343,7 @@ Se faltar alguma variável, o script para logo no início com uma mensagem clara
 
 Exemplo real de um JSON gerado pelo pipeline, com dois aditivos publicados no DOE:
 
-![JSON consolidado gerado pelo pipeline](imagens/json_resultado.png)
+![JSON consolidado gerado pelo pipeline](imagens/imagem_json.png)
 
 ```json
 [
