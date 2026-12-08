@@ -30,7 +30,6 @@
 - [Desafios reais e como foram resolvidos](#-desafios-reais-e-como-foram-resolvidos)
 - [Como executar](#-como-executar)
 - [Estrutura do repositório](#-estrutura-do-repositório)
-- [Melhorias futuras](#-melhorias-futuras)
 - [Aprendizados](#-aprendizados)
 - [Autor](#-autor)
 
@@ -469,16 +468,6 @@ txts_resposta/     respostas do agente (esvaziada pelo merge)
 pasta_dos_json/    resultado_AAAA_MM_DD_HH_MM_SS.json (lida pelo Power BI)
 logs/              respostas já processadas
 ```
-
----
-
-## 🔭 Melhorias futuras
-
-- [ ] Processar **todos os CSVs novos** em vez de só o mais recente, guardando quais já foram lidos
-- [ ] Validar o JSON da IA contra um **schema** (campos obrigatórios e tipos)
-- [ ] Gerar um **log de execução** em CSV com contagem de pedaços, respostas e erros
-- [ ] Converter `valor` e `vigencia` para tipos numéricos e de data no Power Query, mantendo também o texto original
-- [ ] Avisar no Teams quando um contrato monitorado tiver uma renovação publicada
 
 ---
 
