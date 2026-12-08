@@ -10,7 +10,7 @@
 > Nenhuma informação sigilosa ou pessoal é exibida.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![Power Automate](https://img.shields.io/badge/Power%20Automate%20Desktop-0066FF?logo=powerautomate&logoColor=white)
+![Power Automate](https://img.shields.io/badge/Power%20Automate-cloud%20%2B%20desktop-0066FF?logo=powerautomate&logoColor=white)
 ![Copilot Studio](https://img.shields.io/badge/Copilot%20Studio-agente%20de%20IA-7B3FE4)
 ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
 ![Execução](https://img.shields.io/badge/execução-diária%209h-informational)
@@ -23,6 +23,7 @@
 - [Contexto e problema](#-contexto-e-problema)
 - [Solução](#-solução)
 - [Arquitetura do pipeline](#-arquitetura-do-pipeline)
+- [Orquestração e agendamento](#-orquestração-e-agendamento)
 - [Fluxo no Power Automate Desktop](#-fluxo-no-power-automate-desktop)
 - [Agente de IA no Copilot Studio](#-agente-de-ia-no-copilot-studio)
 - [Scripts Python](#-scripts-python)
@@ -70,11 +71,15 @@ ninguém precisar ler o Diário Oficial.
 
 ```mermaid
 flowchart TD
-    T[⏰ Agendamento diário<br/>9h] --> B
+    T[☁️ Fluxo de nuvem<br/>Recorrência diária às 9h] --> U{PAD unattended}
+    U -- sucesso --> D
+    U -- falha: VM em uso --> V[PAD attended<br/>fallback]
+    V --> D
+
     A[🌐 Diário Oficial do RS] --> B[PAD: DTI - Extrator DOE RS]
     B --> C[📄 CSVs na pasta automacao_Doe]
-
     C --> D[PAD: Renovacao_Contrato_DOE<br/>pega o CSV mais recente]
+
     D --> E[csv_da_vez.txt<br/>1a linha = nome do CSV]
     E --> F[🐍 cortador_de_txt_doe.py<br/>pedaços de até 1.800 caracteres]
     F --> G[📂 txt_enviar]
@@ -93,13 +98,38 @@ flowchart TD
 
 ---
 
+## ⏰ Orquestração e agendamento
+
+O fluxo do desktop não é agendado na própria máquina. Quem dispara é um **fluxo de nuvem
+do Power Automate**, com três ações:
+
+| # | Ação | Função |
+|---|---|---|
+| 1 | **Recurrence** | Dispara todos os dias às 9h |
+| 2 | **Run a flow built with Power Automate for desktop** (modo *unattended*) | Executa o fluxo na VM sem precisar de sessão aberta |
+| 3 | **Run a flow built with Power Automate for desktop** (modo *attended*) | Só roda **se a ação 2 falhar** (configurado em *Configure run after*) |
+
+**Por que o fallback?** O modo *unattended* precisa que **ninguém esteja logado na VM**.
+Se alguém estiver usando a máquina no horário do disparo, a execução *unattended* falha.
+Nesse caso, a ação seguinte roda o mesmo fluxo em modo *attended*, aproveitando a sessão
+aberta. Assim a coleta do dia **não é perdida** por causa de um uso pontual da VM.
+
+```mermaid
+flowchart LR
+    R[Recurrence<br/>9h] --> UA[Run desktop flow<br/>unattended]
+    UA -- falhou --> AT[Run desktop flow<br/>attended]
+    UA -- sucesso --> FIM[✅ Fim]
+    AT --> FIM
+```
+
+---
+
 ## 🔄 Fluxo no Power Automate Desktop
 
-O fluxo `Renovacao_Contrato_DOE` orquestra tudo e está **agendado para rodar todos os
-dias às 9h**. Os caminhos ficam em variáveis no topo, então trocar de máquina significa
-mudar só essas linhas.
+O fluxo `Renovacao_Contrato_DOE` orquestra o pipeline na VM. Os caminhos ficam em variáveis
+no topo, então trocar de máquina significa mudar só essas linhas.
 
-![Fluxo no PAD: variáveis, leitura do CSV e cortador](imagens/imagem_fluxo1.png)
+![Fluxo no PAD: variáveis, leitura do CSV e cortador](imagens/pad_fluxo_parte1.png)
 
 | Etapa | Ações | O que faz |
 |---|---|---|
@@ -109,7 +139,7 @@ mudar só essas linhas.
 | **Envio ao agente** | 12 a 20 | Para cada pedaço, envia o texto ao agente e grava a resposta em `resposta_ai_<data_hora>.txt` |
 | **Consolidação** | 21 | Roda o `merge_respostas_doe.py` |
 
-![Fluxo no PAD: loop de envio ao agente e merge](imagens/imagem_fluxo2.png)
+![Fluxo no PAD: loop de envio ao agente e merge](imagens/pad_fluxo_parte2.png)
 
 Os scripts são chamados assim pelo PowerShell:
 
@@ -132,7 +162,7 @@ que retorna a resposta no campo `lastResponse`.
 O agente **processador de renovação de contrato** recebe um pedaço do CSV e decide o que
 é renovação efetiva.
 
-![Agente no Copilot Studio](imagens/imagem_bot.png)
+![Agente no Copilot Studio](imagens/agente_copilot_studio.png)
 
 ### O que o prompt define
 
@@ -314,7 +344,7 @@ Se faltar alguma variável, o script para logo no início com uma mensagem clara
 
 Exemplo real de um JSON gerado pelo pipeline, com dois aditivos publicados no DOE:
 
-![JSON consolidado gerado pelo pipeline](imagens/imagem_json.png)
+![JSON consolidado gerado pelo pipeline](imagens/json_resultado.png)
 
 ```json
 [
@@ -387,7 +417,8 @@ publicação no DOE.
 | 4 | Pedaços de CSVs diferentes se sobrescreviam | Respostas faltando | O nome dos pedaços vinha sempre de `csv_da_vez.txt` | O nome passou a vir do CSV de origem, escrito na 1ª linha |
 | 5 | Nenhum JSON chegava na pasta de saída | `JSONDecodeError` em todas as respostas | O agente devolvia o JSON dentro de ```` ```json ```` | Regra explícita no prompt **e** limpeza das cercas no Python |
 | 6 | Power BI mostrava o aditivo antigo | Versão desatualizada no painel | `Table.Distinct` não respeita a ordenação anterior | `Table.Buffer` antes do `Table.Distinct` |
-| 7 | Caminhos da máquina expostos no código | Não dava para publicar nem trocar de PC facilmente | Caminhos fixos nos scripts | Configuração em `.env`, fora do Git |
+| 7 | Execução agendada podia falhar se alguém estivesse na VM | Dia sem coleta | O modo *unattended* exige que não haja sessão ativa | Fallback para o modo *attended* no fluxo de nuvem |
+| 8 | Caminhos da máquina expostos no código | Não dava para publicar nem trocar de PC facilmente | Caminhos fixos nos scripts | Configuração em `.env`, fora do Git |
 
 ---
 
@@ -396,6 +427,7 @@ publicação no DOE.
 ### 1. Pré-requisitos
 
 - Windows com **Power Automate Desktop**
+- **Power Automate (nuvem)** com licença que permita executar fluxos de desktop (para o agendamento)
 - **Python 3.10+**
 - Acesso ao **Copilot Studio** para publicar o agente
 - Os CSVs do DOE (no projeto original, gerados pelo fluxo `DTI - Extrator DOE RS`)
@@ -433,10 +465,15 @@ nas instruções e publique.
 
 1. Ajuste as variáveis do topo do fluxo (`pathPython`, `pastaDeTrabalho`, `codigo1`, `Codigo2` e as pastas). Os caminhos das pastas devem ser os mesmos do `.env`;
 2. Na ação **Execute Agent and wait**, selecione o seu agente;
-3. Rode o fluxo manualmente uma vez para testar;
-4. Agende a execução diária (no projeto original, **todos os dias às 9h**).
+3. Rode o fluxo manualmente uma vez para testar.
 
-### 6. Testar só os scripts
+### 6. Agendamento (fluxo de nuvem)
+
+1. Crie um fluxo de nuvem com o gatilho **Recurrence** (diário, 9h);
+2. Adicione **Run a flow built with Power Automate for desktop** em modo *unattended*, apontando para o fluxo do PAD;
+3. Adicione a mesma ação em modo *attended* e, em **Configure run after**, marque para rodar apenas quando a anterior **falhar** (*has failed*).
+
+### 7. Testar só os scripts
 
 ```bash
 python cortador_de_txt_doe.py
@@ -478,7 +515,7 @@ logs/              respostas já processadas
 - [ ] Validar o JSON da IA contra um **schema** (campos obrigatórios e tipos)
 - [ ] Gerar um **log de execução** em CSV com contagem de pedaços, respostas e erros
 - [ ] Converter `valor` e `vigencia` para tipos numéricos e de data no Power Query, mantendo também o texto original
-- [ ] Avisar no Teams quando um contrato monitorado tiver uma renovação publicada
+- [ ] Avisar no Teams quando um contrato monitorado tiver uma renovação publicada, ou quando as duas execuções (unattended e attended) falharem
 
 ---
 
@@ -489,6 +526,7 @@ logs/              respostas já processadas
 - **Dizer o que NÃO é:** listar os falsos positivos no prompt foi mais eficaz do que só descrever o que procurar.
 - **Não deixar a IA calcular:** preservar o texto original evita que datas e valores errados entrem no painel sem ninguém perceber.
 - **Ambiente de automação não é o terminal:** diretório de trabalho e encoding do console mudam tudo quando o script roda pelo PAD.
+- **Planejar a falha:** um fallback simples (unattended → attended) garante a execução diária mesmo com a VM em uso.
 - **Rastreabilidade ponta a ponta:** do CSV ao pedaço, à resposta, ao JSON e ao painel, cada etapa sabe de onde veio.
 
 ---
