@@ -1,5 +1,7 @@
 # 📑 Renovações de Contratos no DOE com IA — AGERGS
 
+[⬅ Voltar ao portfólio](https://github.com/antonioagf466/portfolio)
+
 > Pipeline que lê as publicações do **Diário Oficial do Estado do RS (DOE)**, usa um
 > **agente de IA no Copilot Studio** para identificar renovações e termos aditivos de
 > contratos, consolida as respostas em **JSON** com Python e alimenta o
